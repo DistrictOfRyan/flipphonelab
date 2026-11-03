@@ -42,6 +42,8 @@ def stars(r):
 def build():
     DOCS.mkdir(exist_ok=True)
     (DOCS / "style.css").write_text(CSS, encoding="utf-8")
+    (DOCS / "CNAME").write_text("flipphonelab.com\n", encoding="utf-8")
+    (DOCS / ".nojekyll").write_text("", encoding="utf-8")
     vz = json.loads((ROOT / "data" / "verizon_basic_2026-11-02.json").read_text(encoding="utf-8"))
     post = vz["postpaid"]; pre = vz["prepaid"]
     checked = "November 2, 2026"
