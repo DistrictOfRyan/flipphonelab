@@ -1,0 +1,17 @@
+
+:root{--bg:#fbfaf7;--ink:#1c1b19;--muted:#5f5b53;--line:#e4e0d8;--accent:#1f6f5c;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--ink:#ecebe6;--muted:#a9a59b;--line:#2e2d2a;--accent:#5cc3a6;--card:#1e1e1b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Iowan Old Style',serif}
+header,main,footer{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding-top:24px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font:600 18px/1 system-ui,sans-serif}
+nav a{font:15px system-ui,sans-serif;color:var(--muted);margin-left:14px}
+h1{font-size:34px;line-height:1.2;margin:28px 0 8px}h2{font-size:23px;margin-top:36px}
+.dek{color:var(--muted);font-size:19px;margin-top:0}
+a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font:15px/1.4 system-ui,sans-serif;margin:16px 0;background:var(--card)}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted)}td.num{white-space:nowrap}
+.wrap{overflow-x:auto}.note{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:20px 0}
+footer{margin-top:48px;padding-bottom:40px;font:14px system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}

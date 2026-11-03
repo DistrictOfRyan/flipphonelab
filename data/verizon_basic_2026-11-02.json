@@ -1,0 +1,33 @@
+{
+  "source": "Verizon basic phones pages, read in the built-in browser",
+  "pulled_at": "2026-11-02T23:53Z",
+  "postpaid": {
+    "url": "https://www.verizon.com/basic-phones/",
+    "phones": [
+      {"name": "TCL FLIP 3 Voice & Text Only", "retail_price": 99.99, "rating": 3.8966, "reviews": 377},
+      {"name": "TCL FLIP 3", "retail_price": 99.99, "rating": 3.7867, "reviews": 300},
+      {"name": "KAZUNA eTalk", "retail_price": 79.99, "rating": 1.6512, "reviews": 258},
+      {"name": "Orbic JOURNEY Pro", "retail_price": 79.99, "rating": 1.8182, "reviews": 11},
+      {"name": "TCL FLIP Pro Voice & Text Only", "retail_price": 79.99, "rating": 3.4101, "reviews": 695},
+      {"name": "Kyocera DuraXV Extreme+ Non Camera", "retail_price": 250.00, "rating": 2.7059, "reviews": 17},
+      {"name": "Orbic JOURNEY Pro Lite", "retail_price": 79.99, "rating": 3.0833, "reviews": 12},
+      {"name": "Orbic Journey V", "retail_price": 74.99, "rating": 1.9156, "reviews": 320},
+      {"name": "Light Phone II (Unlocked)", "retail_price": 299.99, "rating": null, "reviews": 0}
+    ]
+  },
+  "prepaid": {
+    "url": "https://www.verizon.com/basic-phones/prepaid/",
+    "phones": [
+      {"name": "TCL FLIP 3 Voice & Text Only Prepaid", "price": 99.99},
+      {"name": "TCL FLIP 3 Prepaid", "price": 99.99},
+      {"name": "KAZUNA eTalk Prepaid", "price": 79.99},
+      {"name": "Kyocera DuraXV Extreme+ Non Camera Prepaid", "price": 250.00, "note": "black color shown out of stock"},
+      {"name": "Orbic JOY 2 Prepaid", "price": 49.99},
+      {"name": "TCL FLIP Pro Voice & Text Only Prepaid", "price": 79.99, "note": "slate gray shown out of stock"},
+      {"name": "Orbic JOURNEY Pro Prepaid", "price": 79.99},
+      {"name": "Orbic JOURNEY Pro Lite Prepaid", "price": 79.99},
+      {"name": "Orbic Journey V Prepaid", "price": 74.99}
+    ],
+    "out_of_stock_lines_seen": 4
+  }
+}
