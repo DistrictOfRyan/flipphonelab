@@ -5,6 +5,8 @@ import html, json, pathlib
 ROOT = pathlib.Path(__file__).parent
 DOCS = ROOT / "docs"
 SITE = "Flip Phone Lab"
+BASE_URL = "https://flipphonelab.com/"
+GSC_FILE = "googlef8cc845c09552688.html"
 
 CSS = """
 :root{--bg:#fbfaf7;--ink:#1c1b19;--muted:#5f5b53;--line:#e4e0d8;--accent:#1f6f5c;--card:#fff}
@@ -44,6 +46,8 @@ def build():
     (DOCS / "style.css").write_text(CSS, encoding="utf-8")
     (DOCS / "CNAME").write_text("flipphonelab.com\n", encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+    # Google Search Console ownership file for https://flipphonelab.com/ (added 2026-12-01). Removing it unverifies the property.
+    (DOCS / GSC_FILE).write_text(f"google-site-verification: {GSC_FILE}", encoding="utf-8")
     vz = json.loads((ROOT / "data" / "verizon_basic_2026-11-02.json").read_text(encoding="utf-8"))
     post = vz["postpaid"]; pre = vz["prepaid"]
     checked = "November 2, 2026"
@@ -109,6 +113,15 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 <p><a href="phone-without-internet.html">Phones without internet: what you can actually buy</a></p>
 <p><a href="how-we-work.html">How we work</a></p>""")
 
+def write_sitemap():
+    pages = sorted(p.name for p in DOCS.glob("*.html") if p.name != GSC_FILE)
+    urls = "".join(f"<url><loc>{BASE_URL}{'' if p == 'index.html' else p}</loc></url>" for p in pages)
+    (DOCS / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n',
+        encoding="utf-8")
+    (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n", encoding="utf-8")
+
 if __name__ == "__main__":
     build()
+    write_sitemap()
     print("built:", sorted(p.name for p in DOCS.glob("*.html")))
