@@ -32,7 +32,7 @@ def page(slug, title, desc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} | {SITE}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><a href="index.html">{SITE}</a><nav><a href="verizon-flip-phones.html">Verizon</a><a href="phone-without-internet.html">No internet</a><a href="how-we-work.html">How we work</a></nav></header>
+<header><a href="index.html">{SITE}</a><nav><a href="verizon-flip-phones.html">Verizon</a><a href="flip-phones-with-keyboard.html">Keyboard</a><a href="phone-without-internet.html">No internet</a><a href="how-we-work.html">How we work</a></nav></header>
 <main>{body}</main>
 <footer>{SITE} is independent. We cite the page every fact came from and the date we checked it. Prices and ratings change; check the seller before you buy.</footer>
 </body></html>"""
@@ -98,6 +98,29 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 <h2>Before you switch</h2>
 <p>Check three things with your carrier: that the phone works on its network, whether your plan changes when you move off a smartphone, and how two-factor codes for your bank and email will reach you. Texted codes still work on a voice and text phone; app-based codes do not.</p>""")
 
+    kb = json.loads((ROOT / "data" / "keyboard_phones_2026-12-28.json").read_text(encoding="utf-8"))["phones"]
+    def kb_table(kind):
+        def price(p):
+            return "not listed" if p["price_usd"] is None else f"${p['price_usd']:.2f}"
+        return ('<div class="wrap"><table><tr><th>Phone</th><th>Keys</th><th>Price</th><th>Status</th><th>What to know</th></tr>' + "".join(
+            f"<tr><td><a href='{p['url']}'>{html.escape(p['name'])}</a></td><td>{html.escape(p['keys'])}</td>"
+            f"<td class='num'>{price(p)}</td><td>{html.escape(p['status'])}</td><td>{html.escape(p['notes'])}</td></tr>"
+            for p in kb if p["kind"] == kind) + "</table></div>")
+    page("flip-phones-with-keyboard", "Flip phones with a keyboard: what you can actually buy",
+         "The one new flip phone we found with a full keyboard, the number-pad flips, and keyboard phones that don't flip.",
+         f"""<h1>Flip phones with a keyboard: what you can actually buy</h1>
+<p class="dek">We found one new flip phone with a full letter keyboard on its maker's site. It costs $69.99 and it has no Wi-Fi.</p>
+<h2>A flip phone with a full keyboard</h2>
+{kb_table("flip_qwerty")}
+<p>The Snap is a basic phone. Its maker lists a 2.51 inch screen, a 1000mAh battery and 4 hours of talk time, so plan to carry the charger. Check your carrier supports it before you buy.</p>
+<h2>Flip phones with number keys</h2>
+<p>If "keyboard" means real buttons you can text on without a touchscreen, these are the ones we checked.</p>
+{kb_table("flip_keypad")}
+<h2>Full keyboard, but it doesn't flip</h2>
+<p>If the keyboard matters more than the hinge, look here. All three are far more phone than the Snap, and cost far more.</p>
+{kb_table("bar_qwerty")}
+<p class="note">Read from each maker's own page on December 28, 2026. Follow the link on a phone's name for the page. We have not tested these phones.</p>""")
+
     page("how-we-work", "How we work", "Where our facts come from and how we test phones.",
          f"""<h1>How we work</h1>
 <p>Every price, rating and compatibility claim on this site links to the page it came from, with the date we checked it.</p>
@@ -110,6 +133,7 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 <h2>Start here</h2>
 <p><a href="verizon-flip-phones.html">Flip phones on Verizon, ranked by Verizon's own customers</a>. The
 {html.escape(best['name'])} leads at {stars(best['rating'])}; the {html.escape(worst['name'])} trails at {stars(worst['rating'])}.</p>
+<p><a href="flip-phones-with-keyboard.html">Flip phones with a keyboard: what you can actually buy</a></p>
 <p><a href="phone-without-internet.html">Phones without internet: what you can actually buy</a></p>
 <p><a href="how-we-work.html">How we work</a></p>""")
 

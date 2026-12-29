@@ -1,0 +1,15 @@
+{
+ "pulled_at": "2026-12-28",
+ "note": "Every value was read from the maker's own page on the date above. null means the maker's page did not give a readable value; nothing is filled from retailers or reviews.",
+ "phones": [
+  {"name": "Unnecto Snap", "kind": "flip_qwerty", "price_usd": 69.99, "status": "listed", "keys": "Full QWERTY", "screen_in": 2.51, "battery_mah": 1000, "wifi": false, "notes": "4 hours talk time, 4G LTE, 48MB of memory, 2MP camera, no Wi-Fi", "url": "https://www.unnecto.com/pages/snap"},
+  {"name": "Sunbeam F1 Pro Walnut", "kind": "flip_keypad", "price_usd": 389.00, "status": "in stock", "keys": "Number keypad", "screen_in": null, "battery_mah": null, "notes": "Email with attachments and a hotspot; Sunbeam says Waze needs the touchscreen", "url": "https://sunbeamwireless.com/product/f1-pro-walnut-rugged-dumbphone-with-advanced-messaging-and-hotspot"},
+  {"name": "Sunbeam F1 Horizon Eagle", "kind": "flip_keypad", "price_usd": 309.00, "status": "out of stock", "keys": "Number keypad", "screen_in": null, "battery_mah": null, "notes": "Sunbeam says all Horizon phones are out of stock", "url": "https://sunbeamwireless.com/product/f1-horizon-eagle-flip-phone-with-email-hotspot-and-waze/"},
+  {"name": "TCL FLIP 4 5G", "kind": "flip_keypad", "price_usd": null, "status": "no price on TCL's page", "keys": "Number keypad", "screen_in": 3.2, "battery_mah": 3000, "notes": "5G, up to 40 hours talk time on 4G, 4.6 oz", "url": "https://us.tcl.com/products/flip-4-5g"},
+  {"name": "Jitterbug Flip3", "kind": "flip_keypad", "price_usd": 39.99, "status": "on sale, regular 79.99", "keys": "Big-button keypad", "screen_in": 3.2, "battery_mah": 3000, "notes": "Lively service only: plans from 14.99 a month plus fees, 35 dollar activation", "url": "https://shop.lively.com/products/jitterbug-flip3-flip-phone"},
+  {"name": "Light Flip", "kind": "flip_keypad", "price_usd": 349.00, "status": "preorder", "keys": "T9 keypad", "screen_in": null, "battery_mah": null, "notes": "Unlocked price; or from $39 a month on Light's own plan with a two-year contract. Wi-Fi, 5G and a hotspot", "url": "https://www.thelightphone.com/lightflip"},
+  {"name": "Unihertz Titan 2", "kind": "bar_qwerty", "price_usd": 529.99, "status": "in stock", "keys": "Full QWERTY", "screen_in": 4.5, "battery_mah": 5050, "notes": "Android 16, 5G, 235 g. Not a flip", "url": "https://www.unihertz.com/products/titan-2"},
+  {"name": "Clicks Communicator", "kind": "bar_qwerty", "price_usd": 649.00, "status": "preorder", "keys": "Full QWERTY", "screen_in": 4.03, "battery_mah": null, "notes": "Unlocked 5G. Not a flip", "url": "https://clicksphone.com/communicator"},
+  {"name": "Minimal Phone 2", "kind": "bar_qwerty", "price_usd": 599.00, "status": "preorder, ships Feb 1 to 8, 2027", "keys": "Full QWERTY", "screen_in": 4.0, "battery_mah": null, "notes": "5G. Not a flip", "url": "https://minimalcompany.com/"}
+ ]
+}
