@@ -202,7 +202,7 @@ def finder_card(p, vz, maker_date, vz_date, spec_date):
             lines.append(f"<p>{esc(p['notes'])}.</p>")
     return f'<li{attrs}><h3>{esc(p["name"])}</h3>{"".join(lines)}<p class="why" hidden></p></li>'
 
-def finder_body(vz, kb, specs):
+def finder_body(vz, kb, specs, stock_line):
     maker_date, vz_date, spec_date = (long_date(d["pulled_at"]) for d in (kb, vz, specs))
     phones = finder_phones(vz, kb, specs)
     cards = "".join(finder_card(p, vz, maker_date, vz_date, spec_date) for p in phones)
@@ -213,7 +213,7 @@ def finder_body(vz, kb, specs):
         for name, q, opts in QUESTIONS)
     return f"""<div class="finder"><h1>Phone finder</h1>
 <p class="dek">Five questions, {len(phones)} phones. Each answer is checked against maker pages, user manuals and Verizon's pages.</p>
-<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}. Maker pages and manuals were read {maker_date} and {spec_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. We couldn't confirm that.</p>
+<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}. Maker pages and manuals were read {maker_date} and {spec_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. We couldn't confirm that. {stock_line}</p>
 <noscript><p class="callout">The questions need JavaScript. Every phone is listed below.</p></noscript>
 <form id="finder" hidden autocomplete="off">{fields}<button type="reset">Start over</button></form>
 <p id="status" role="status"></p>
@@ -247,10 +247,27 @@ def build():
     vz = json.loads((ROOT / "data" / "verizon_basic_2026-11-02.json").read_text(encoding="utf-8"))
     post = vz["postpaid"]; pre = vz["prepaid"]
     checked = "November 2, 2026"
+    specs = json.loads((ROOT / "data" / "verizon_specs_2026-12-30.json").read_text(encoding="utf-8"))
+    checks = json.loads((ROOT / "data" / "page_checks_2026-12-30.json").read_text(encoding="utf-8"))
+    spec = {p["name"]: p for p in specs["phones"]}
+    def flips(p):
+        return spec[p["name"].removesuffix(" Prepaid")]["flip"]["value"] is True
+    post_flips = [p for p in post["phones"] if flips(p)]
+    pre_flips = [p for p in pre["phones"] if flips(p)]
+    today = long_date(checks["checked_at"])
+    stock = checks["prepaid_stock"]
+    assert len(stock["out_of_stock"]) == stock["phones_listed"], "not every prepaid phone is out of stock; rewrite the stock line"
+    stock_line = (f"On {today}, <a href=\"{stock['source_url']}\">Verizon's prepaid list</a>, read without a location or sign-in, "
+                  f"showed the one color listed for each of its {stock['phones_listed']} basic phones as out of stock.")
+    def name_of(p):
+        return p["name"].removesuffix(" Prepaid")
+    voice_browser = spec["TCL FLIP 3 Voice & Text Only"]["browser"]
+    voice_unsure = spec["TCL FLIP Pro Voice & Text Only"]["browser"]
+    assert voice_browser["value"] is True and voice_unsure["value"] is None, "voice and text browser facts changed; rewrite the pages"
 
     rated = sorted([p for p in post["phones"] if p["reviews"] >= 100], key=lambda p: -p["rating"])
     best, worst = rated[0], rated[-1]
-    by_rating = sorted([p for p in post["phones"] if p["rating"] is not None], key=lambda p: -p["rating"])
+    by_rating = sorted([p for p in post_flips if p["rating"] is not None], key=lambda p: -p["rating"])
     top2 = {p["retail_price"] for p in by_rating[:2]}
     assert len(top2) == 1, "top two phones no longer share a price; rewrite the dek"
     top2_price = top2.pop()
@@ -258,41 +275,65 @@ def build():
     rows = "".join(
         f"<tr><td>{html.escape(p['name'])}</td><td class='num'>${p['retail_price']:.2f}</td>"
         f"<td class='num'>{stars(p['rating'])}</td><td class='num'>{p['reviews']:,}</td></tr>"
-        for p in sorted(post["phones"], key=lambda p: -(p["rating"] or 0)))
+        for p in sorted(post_flips, key=lambda p: -(p["rating"] or 0)))
     pre_rows = "".join(
         f"<tr><td>{html.escape(p['name'].replace(' Prepaid',''))}</td><td class='num'>${p['price']:.2f}</td></tr>"
-        for p in sorted(pre["phones"], key=lambda p: p["price"]))
+        for p in sorted(pre_flips, key=lambda p: p["price"]))
     voice_only = [p["name"] for p in post["phones"] if "Voice & Text Only" in p["name"]]
 
+    other_rows = ""
+    for plan, items, field in (("Monthly plan", post["phones"], "retail_price"), ("Prepaid", pre["phones"], "price")):
+        for p in items:
+            if flips(p):
+                continue
+            fact = spec[name_of(p)]["flip"]
+            why = {"Light Phone II (Unlocked)": "Flat phone with no keys", "Orbic JOY 2": "Touch screen phone, no hinge"}[name_of(p)]
+            other_rows += (f"<tr><td>{html.escape(name_of(p))}</td><td>{plan}</td><td class='num'>${p[field]:.2f}</td>"
+                           f"<td><a href=\"{html.escape(fact['source_url'])}\">{why}</a></td></tr>")
+
     page("verizon-flip-phones", "Flip phones on Verizon, ranked by Verizon's own customers",
-         "Every basic phone Verizon sells, with price and the star rating Verizon's customers gave it.",
+         "Verizon's flip phones with price and the star rating its customers gave them, plus the basic phones that do not flip.",
          f"""<h1>Flip phones on Verizon, ranked by Verizon's own customers</h1>
-<p class="dek">Verizon sells {len(post['phones'])} basic phones. The two its customers rate best cost ${top2_price:.2f}. The three they rate worst cost ${worst3_max:.2f} or less.</p>
+<p class="dek">Verizon lists {len(post['phones'])} basic phones on monthly plans, and {len(post_flips)} of them are flip phones. The two its customers rate best cost ${top2_price:.2f}. The three they rate worst cost ${worst3_max:.2f} or less.</p>
 <div class="callout">Among phones with at least 100 reviews on Verizon's site, the
 <b>{html.escape(best['name'])}</b> rates highest at {stars(best['rating'])} ({best['reviews']:,} reviews). The
 <b>{html.escape(worst['name'])}</b> rates lowest at {stars(worst['rating'])} ({worst['reviews']:,} reviews), and it costs
 ${worst['retail_price']:.2f}, ${best['retail_price'] - worst['retail_price']:.2f} less.</div>
-<h2>Every basic phone on Verizon (monthly plans)</h2>
+<h2>Flip phones on Verizon (monthly plans)</h2>
 <div class="wrap"><table><tr><th>Phone</th><th>Retail price</th><th>Customer rating</th><th>Reviews</th></tr>{rows}</table></div>
 <p class="note">Source: <a href="{post['url']}">Verizon basic phones</a>, checked {checked}. Ratings are Verizon customer reviews, not our testing.</p>
-<h2>Prepaid basic phones on Verizon</h2>
+<h2>Prepaid flip phones on Verizon</h2>
 <div class="wrap"><table><tr><th>Phone</th><th>Price</th></tr>{pre_rows}</table></div>
-<p class="note">Source: <a href="{pre['url']}">Verizon Prepaid basic phones</a>, checked {checked}. Some colors were out of stock that day.</p>
-<h2>If you want no internet at all</h2>
-<p>Two of Verizon's phones are sold as voice and text only: {', '.join(html.escape(v) for v in voice_only)}.
+<p class="note">Source: <a href="{pre['url']}">Verizon Prepaid basic phones</a>, checked {checked}. Some colors were out of stock that day. {stock_line}</p>
+<h2>Basic phones on Verizon that are not flip phones</h2>
+<div class="wrap"><table><tr><th>Phone</th><th>Sold on</th><th>Price</th><th>Why it is not a flip</th></tr>{other_rows}</table></div>
+<p class="note">Prices checked {checked}. We checked what kind of phone each one is on {today}; follow the link in the last column.</p>
+<h2>If you want voice and text only</h2>
+<p>Verizon sells two phones as voice and text only: {', '.join(html.escape(v) for v in voice_only)}.
+That label does not prove a phone has no web browser. TCL's guide for the FLIP 3 version <a href="{html.escape(voice_browser['source_url'])}">describes one</a>.
 See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 
-    page("phone-without-internet", "Phones without internet: what you can actually buy",
-         "The basic phones sold as voice and text only, what they cost, and what to check before you switch.",
-         f"""<h1>Phones without internet: what you can actually buy</h1>
-<p class="dek">If you want calls and texts and nothing else, Verizon sells phones labeled exactly that.</p>
-<h2>Sold as voice and text only on Verizon</h2>
-<div class="wrap"><table><tr><th>Phone</th><th>Retail price</th><th>Customer rating</th></tr>
-{''.join(f"<tr><td>{html.escape(p['name'])}</td><td class='num'>${p['retail_price']:.2f}</td><td class='num'>{stars(p['rating'])} ({p['reviews']:,} reviews)</td></tr>" for p in post['phones'] if 'Voice & Text Only' in p['name'])}
-</table></div>
-<p class="note">Source: <a href="{post['url']}">Verizon basic phones</a>, checked {checked}.</p>
+    def voice_table(name):
+        p = next(p for p in post["phones"] if p["name"] == name)
+        return (f'<div class="wrap"><table><tr><th>Phone</th><th>Retail price</th><th>Customer rating</th></tr>'
+                f"<tr><td>{html.escape(p['name'])}</td><td class='num'>${p['retail_price']:.2f}</td>"
+                f"<td class='num'>{stars(p['rating'])} ({p['reviews']:,} reviews)</td></tr></table></div>")
+    codes = checks["sign_in_codes"]
+    page("phone-without-internet", "Phones without internet: what we could and could not confirm",
+         "Verizon sells two phones as voice and text only. What that label does and does not tell you, and what they cost.",
+         f"""<h1>Phones without internet: what we could and could not confirm</h1>
+<p class="dek">Verizon sells two phones as voice and text only. We could not confirm that either has no web browser, and for one of them the maker's guide describes one.</p>
+<h2>Sold as voice and text only, browser not confirmed</h2>
+{voice_table("TCL FLIP Pro Voice & Text Only")}
+<p>We could not confirm from Verizon or TCL whether this model has a web browser. If you need a phone with none, ask Verizon before you buy.</p>
+<h2>Sold as voice and text only, but the guide describes a browser</h2>
+{voice_table("TCL FLIP 3 Voice & Text Only")}
+<p>TCL's <a href="{html.escape(voice_browser['source_url'])}">user guide for this model (T435V)</a> says: "{html.escape(voice_browser['quote'])}" Do not count on this phone to have no internet unless Verizon confirms it.</p>
+<p class="note">Prices and ratings: <a href="{post['url']}">Verizon basic phones</a>, checked {checked}. Guide and browser facts checked {today}.</p>
 <h2>Before you switch</h2>
-<p>Check three things with your carrier: that the phone works on its network, whether your plan changes when you move off a smartphone, and how two-factor codes for your bank and email will reach you. Texted codes still work on a voice and text phone; app-based codes do not.</p>""")
+<p>Check three things: that the phone works on your carrier's network, whether your plan changes when you move off a smartphone, and how sign-in codes for your bank and email will reach you.</p>
+<p>Google says its sign-in codes <a href="{html.escape(codes['text_or_call']['source_url'])}">can be sent in a text message or a voice call</a>. Its <a href="{html.escape(codes['authenticator']['source_url'])}">Authenticator app</a> has Android and iOS versions, so do not assume a basic phone can run it. Ask your bank what it offers.</p>
+<p class="note">Google help pages checked {today}.</p>""")
 
     kb_snapshot = json.loads((ROOT / "data" / "keyboard_phones_2026-12-28.json").read_text(encoding="utf-8"))
     kb = kb_snapshot["phones"]
@@ -318,16 +359,14 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 {kb_table("bar_qwerty")}
 <p class="note">Read from each maker's own page on December 28, 2026. Follow the link on a phone's name for the page. We have not tested these phones.</p>""")
 
-    specs = json.loads((ROOT / "data" / "verizon_specs_2026-12-30.json").read_text(encoding="utf-8"))
-
     page("phone-finder", "Phone finder: flip phones and basic phones that fit your answers",
          "Answer five questions and see which phones fit, with dated prices and a link to each source.",
-         finder_body(vz, kb_snapshot, specs))
+         finder_body(vz, kb_snapshot, specs, stock_line))
 
     page("how-we-work", "How we work", "Where our facts come from and how we test phones.",
          f"""<h1>How we work</h1>
 <p>Every price, rating and compatibility claim on this site links to the page it came from, with the date we checked it.</p>
-<p>When a page names a "best" phone, it's because we bought that phone and used it. We say which phones we've tested and which we haven't. Customer ratings we quote are the seller's reviews, labeled that way.</p>""")
+<p>When a page names a "best" phone, it's because we bought that phone and used it. So far we have not tested any phone by hand. Customer ratings we quote are the seller's reviews, labeled that way.</p>""")
 
     page("index", "Flip phones and dumbphones, checked against the source",
          "A buyer's guide to flip phones and dumbphones that cites every fact.",
@@ -336,9 +375,10 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 <h2>Start here</h2>
 <p><a href="phone-finder.html">Phone finder: answer five questions, see which phones fit</a></p>
 <p><a href="verizon-flip-phones.html">Flip phones on Verizon, ranked by Verizon's own customers</a>. The
-{html.escape(best['name'])} leads at {stars(best['rating'])}; the {html.escape(worst['name'])} trails at {stars(worst['rating'])}.</p>
+{html.escape(best['name'])} leads at {stars(best['rating'])}; the {html.escape(worst['name'])} trails at {stars(worst['rating'])}
+(among phones with at least 100 reviews on <a href="{post['url']}">Verizon's basic phones page</a>, checked {checked} and again {today}).</p>
 <p><a href="flip-phones-with-keyboard.html">Flip phones with a keyboard: what you can actually buy</a></p>
-<p><a href="phone-without-internet.html">Phones without internet: what you can actually buy</a></p>
+<p><a href="phone-without-internet.html">Phones without internet: what we could and could not confirm</a></p>
 <p><a href="how-we-work.html">How we work</a></p>""")
 
 def write_sitemap():

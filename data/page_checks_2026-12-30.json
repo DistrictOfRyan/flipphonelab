@@ -1,0 +1,58 @@
+{
+ "checked_at": "2026-12-30",
+ "note": "Each quote was found in two separate fetches of its source on the date above.",
+ "ratings_confirmed": {
+  "source_url": "https://www.verizon.com/basic-phones/",
+  "quotes": [
+   "star rating 3.8966 out of 5 and 377 reviews",
+   "star rating 1.6512 out of 5 and 258 reviews"
+  ]
+ },
+ "prepaid_stock": {
+  "source_url": "https://www.verizon.com/basic-phones/prepaid/",
+  "how": "Read without a location or sign-in.",
+  "phones_listed": 9,
+  "out_of_stock": {
+   "TCL FLIP 3 Voice & Text Only Prepaid": [
+    "Stone Gray - Out of stock"
+   ],
+   "TCL FLIP 3 Prepaid": [
+    "Stone Gray - Out of stock"
+   ],
+   "KAZUNA eTalk Prepaid": [
+    "Black - Out of stock"
+   ],
+   "Orbic JOY 2 Prepaid": [
+    "Titanium Gray - Out of stock"
+   ],
+   "Kyocera DuraXV Extreme+ Non Camera Prepaid": [
+    "Black - Out of stock"
+   ],
+   "TCL FLIP Pro Voice & Text Only Prepaid": [
+    "Slate Gray - Out of stock"
+   ],
+   "Orbic Journey V Prepaid": [
+    "Black - Out of stock"
+   ],
+   "Orbic JOURNEY Pro Lite Prepaid": [
+    "Black - Out of stock"
+   ],
+   "Orbic JOURNEY Pro Prepaid": [
+    "Black - Out of stock"
+   ]
+  }
+ },
+ "sign_in_codes": {
+  "text_or_call": {
+   "source_url": "https://support.google.com/accounts/answer/185839?hl=en&co=GENIE.Platform%3DAndroid",
+   "quote": "Codes can be sent in a text message or a voice call"
+  },
+  "authenticator": {
+   "source_url": "https://support.google.com/accounts/answer/1066447?hl=en&co=GENIE.Platform%3DAndroid",
+   "quotes": [
+    "you need Android version 6.0 or above",
+    "Version 4.0 or above on iOS"
+   ]
+  }
+ }
+}
