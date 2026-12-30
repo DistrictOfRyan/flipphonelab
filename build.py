@@ -15,7 +15,8 @@ CSS = """
 header,main,footer{max-width:760px;margin:0 auto;padding:0 16px}
 header{padding-top:24px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 header a{color:var(--ink);text-decoration:none;font:600 18px/1 system-ui,sans-serif}
-nav a{font:15px system-ui,sans-serif;color:var(--muted);margin-left:14px}
+nav a{font:15px system-ui,sans-serif;color:var(--muted);margin-left:14px;white-space:nowrap}
+@media (max-width:480px){nav a{font-size:13.5px;margin:0 10px 0 0}nav a:last-child{margin-right:0}}
 h1{font-size:34px;line-height:1.2;margin:28px 0 8px}h2{font-size:23px;margin-top:36px}
 .dek{color:var(--muted);font-size:19px;margin-top:0}
 a{color:var(--accent)}
@@ -87,7 +88,7 @@ function update(){
     if(r.no){all.appendChild(c);c.hidden=true;return;}
     c.hidden=false;
     if(r.why.length)text.push((r.unknown.length?'What matches: ':'Fits because ')+r.why.join('; ')+'.');
-    if(r.unknown.length)text.push('Not stated in our data: '+r.unknown.join(', ')+'. Check before you buy.');
+    if(r.unknown.length)text.push('We couldn\'t confirm '+r.unknown.join(' or ')+'. Check before you buy.');
     w.textContent=text.join(' ');w.hidden=false;
     if(r.unknown.length){might.appendChild(c);nm++;}else{fit.appendChild(c);nf++;}
   });
@@ -96,8 +97,8 @@ function update(){
   document.getElementById('all-head').hidden=!!asked.length;
   all.hidden=!!asked.length;
   if(!asked.length){status.textContent='Showing all '+phones(cards.length)+'. Pick an answer to narrow the list.';return;}
-  if(nf){status.textContent=phones(nf)+(nf===1?' fits':' fit')+' your answers.'+(nm?' '+nm+' more might, but our data does not say.':'');return;}
-  if(nm){status.textContent='No phone is confirmed to fit your answers. '+phones(nm)+' might, but our data does not say.';return;}
+  if(nf){status.textContent=phones(nf)+(nf===1?' fits':' fit')+' your answers.'+(nm?' '+nm+' more might, but we couldn\'t confirm it.':'');return;}
+  if(nm){status.textContent='No phone is confirmed to fit your answers. '+phones(nm)+' might, but we couldn\'t confirm it.';return;}
   var culprits=asked.map(function(k){
     var b=answers();b[k]='any';var n=count(b);
     if(!n)return '';
@@ -118,7 +119,7 @@ QUESTIONS = [
     ("source", "Where do you want to buy it?", [("any", "Anywhere"), ("monthly", "From Verizon, monthly plan"), ("prepaid", "From Verizon, prepaid")]),
     ("keys", "What keys do you want?", [("any", "Either kind"), ("qwerty", "Full letter keyboard"), ("keypad", "Number keypad")]),
     ("flip", "Does it have to flip?", [("any", "No"), ("yes", "Yes, it has to flip")]),
-    ("voice", "Do you want no internet?", [("any", "It does not matter"), ("only", "Only phones Verizon sells as Voice & Text Only")]),
+    ("voice", "Do you want voice and text only?", [("any", "It does not matter"), ("only", "Only phones Verizon sells as Voice & Text Only")]),
     ("budget", "What is the most you will pay for the phone?", [("any", "No limit"), ("50", "$50"), ("100", "$100"), ("300", "$300"), ("400", "$400")]),
 ]
 
@@ -126,8 +127,8 @@ def long_date(iso):
     d = datetime.date.fromisoformat(iso[:10])
     return f"{d:%B} {d.day}, {d.year}"
 
-def finder_phones(vz, kb):
-    """One record per phone, only from the two snapshots. A missing key means the data does not say."""
+def finder_phones(vz, kb, specs):
+    """One record per phone, only from the snapshots. A missing key means we could not confirm it."""
     phones = []
     for p in kb["phones"]:
         phones.append({"name": p["name"], "kind": p["kind"], "maker": p["price_usd"], "status": p["status"],
@@ -141,15 +142,22 @@ def finder_phones(vz, kb):
         rec["prepaid"] = p["price"]
         if "note" in p:
             rec["notes"] = "Prepaid: " + p["note"]
+    for spec in specs["phones"]:
+        rec = verizon[spec["name"]]
+        rec["spec"] = spec
+        if spec["price"]["value"] is not None:
+            rec["maker"] = spec["price"]["value"]
     phones += verizon.values()
     def lowest(p):
         found = [p[k] for k in ("maker", "monthly", "prepaid") if p.get(k) is not None]
         return (not found, min(found, default=0), p["name"])
     return sorted(phones, key=lowest)
 
-def finder_card(p, vz, maker_date, vz_date):
+def finder_card(p, vz, maker_date, vz_date, spec_date):
     esc = html.escape
-    kind = p.get("kind")
+    kind, spec = p.get("kind"), p.get("spec")
+    if spec:
+        maker_date = spec_date
     data = {"maker-date": maker_date, "vz-date": vz_date}
     for k in ("maker", "monthly", "prepaid"):
         if p.get(k) is not None:
@@ -157,11 +165,16 @@ def finder_card(p, vz, maker_date, vz_date):
     if kind:
         data["keys"] = "qwerty" if kind.endswith("_qwerty") else "keypad"
         data["flip"] = "yes" if kind.startswith("flip_") else "no"
+    else:
+        if spec["keys"]["value"] is not None:
+            data["keys"] = {"keypad": "keypad", "letter keyboard": "qwerty", "none": "none"}[spec["keys"]["value"]]
+        if spec["flip"]["value"] is not None:
+            data["flip"] = "yes" if spec["flip"]["value"] else "no"
     if "Voice & Text Only" in p["name"]:
         data["voice"] = "yes"
     attrs = "".join(f' data-{k}="{esc(v)}"' for k, v in data.items())
     def source(url, label):
-        return f'<a href="{esc(url)}">{label}<span class="sr"> for {esc(p["name"])}</span></a>'
+        return f'<a href="{esc(url)}">{esc(label)}<span class="sr"> for {esc(p["name"])}</span></a>'
     lines = []
     if kind:
         price = "not stated by the maker" if p["maker"] is None else f"${p['maker']:.2f}"
@@ -173,28 +186,39 @@ def finder_card(p, vz, maker_date, vz_date):
         for key, page_key, label in (("monthly", "postpaid", "Verizon, monthly plan"), ("prepaid", "prepaid", "Verizon, prepaid")):
             if key in p:
                 lines.append(f"<p>{label}: ${p[key]:.2f} (checked {vz_date}). {source(vz[page_key]['url'], 'Verizon page')}</p>")
-        lines.append("<p>Keys and flip: not recorded. We only have Verizon's listing for this phone.</p>")
+        if "maker" in p:
+            lines.append(f"<p>Maker price: ${p['maker']:.2f} (checked {spec_date}). {source(spec['price']['source_url'], spec['price']['source_label'])}</p>")
+        for field, label, words in (("keys", "Keys", {"keypad": "number keypad", "letter keyboard": "letter keyboard", "none": "no typing keys"}),
+                                    ("flip", "Flips", {True: "yes", False: "no"}),
+                                    ("browser", "Web browser", {True: "yes", False: "no"})):
+            fact = spec[field]
+            if fact["value"] is None:
+                lines.append(f"<p>{label}: we couldn't confirm it.</p>")
+            else:
+                lines.append(f"<p>{label}: {words[fact['value']]}. {source(fact['source_url'], fact['source_label'])}</p>")
+        if "note" in spec["browser"]:
+            lines.append(f"<p><b>{esc(spec['browser']['note'])}</b></p>")
         if "notes" in p:
             lines.append(f"<p>{esc(p['notes'])}.</p>")
     return f'<li{attrs}><h3>{esc(p["name"])}</h3>{"".join(lines)}<p class="why" hidden></p></li>'
 
-def finder_body(vz, kb):
-    maker_date, vz_date = long_date(kb["pulled_at"]), long_date(vz["pulled_at"])
-    phones = finder_phones(vz, kb)
-    cards = "".join(finder_card(p, vz, maker_date, vz_date) for p in phones)
+def finder_body(vz, kb, specs):
+    maker_date, vz_date, spec_date = (long_date(d["pulled_at"]) for d in (kb, vz, specs))
+    phones = finder_phones(vz, kb, specs)
+    cards = "".join(finder_card(p, vz, maker_date, vz_date, spec_date) for p in phones)
     fields = "".join(
         f"<fieldset><legend>{html.escape(q)}</legend>" + "".join(
             f'<label><input type="radio" name="{name}" value="{v}"{" checked" if v == "any" else ""}> {html.escape(t)}</label>'
             for v, t in opts) + "</fieldset>"
         for name, q, opts in QUESTIONS)
     return f"""<div class="finder"><h1>Phone finder</h1>
-<p class="dek">Five questions, {len(phones)} phones. Each answer is checked against what we read on the maker's or Verizon's page.</p>
-<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}; maker prices {maker_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. Our data does not say.</p>
+<p class="dek">Five questions, {len(phones)} phones. Each answer is checked against maker pages, user manuals and Verizon's pages.</p>
+<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}. Maker pages and manuals were read {maker_date} and {spec_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. We couldn't confirm that.</p>
 <noscript><p class="callout">The questions need JavaScript. Every phone is listed below.</p></noscript>
 <form id="finder" hidden autocomplete="off">{fields}<button type="reset">Start over</button></form>
 <p id="status" role="status"></p>
 <h2 id="fit-head" hidden>Phones that fit</h2><ul class="phones" id="fit"></ul>
-<h2 id="might-head" hidden>Might fit, but our data does not say</h2><ul class="phones" id="might"></ul>
+<h2 id="might-head" hidden>Might fit, but we couldn't confirm it</h2><ul class="phones" id="might"></ul>
 <h2 id="all-head">All {len(phones)} phones, lowest price first</h2><ul class="phones" id="all">{cards}</ul>
 </div>
 <script>{FINDER_JS}</script>"""
@@ -204,7 +228,7 @@ def page(slug, title, desc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} | {SITE}</title><meta name="description" content="{html.escape(desc)}">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><a href="index.html">{SITE}</a><nav><a href="verizon-flip-phones.html">Verizon</a><a href="flip-phones-with-keyboard.html">Keyboard</a><a href="phone-without-internet.html">No internet</a><a href="how-we-work.html">How we work</a></nav></header>
+<header><a href="index.html">{SITE}</a><nav><a href="phone-finder.html">Finder</a><a href="verizon-flip-phones.html">Verizon</a><a href="flip-phones-with-keyboard.html">Keyboard</a><a href="phone-without-internet.html">No internet</a><a href="how-we-work.html">How we work</a></nav></header>
 <main>{body}</main>
 <footer>{SITE} is independent. We cite the page every fact came from and the date we checked it. Prices and ratings change; check the seller before you buy.</footer>
 </body></html>"""
@@ -294,9 +318,11 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 {kb_table("bar_qwerty")}
 <p class="note">Read from each maker's own page on December 28, 2026. Follow the link on a phone's name for the page. We have not tested these phones.</p>""")
 
+    specs = json.loads((ROOT / "data" / "verizon_specs_2026-12-30.json").read_text(encoding="utf-8"))
+
     page("phone-finder", "Phone finder: flip phones and basic phones that fit your answers",
          "Answer five questions and see which phones fit, with dated prices and a link to each source.",
-         finder_body(vz, kb_snapshot))
+         finder_body(vz, kb_snapshot, specs))
 
     page("how-we-work", "How we work", "Where our facts come from and how we test phones.",
          f"""<h1>How we work</h1>

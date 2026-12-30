@@ -1,0 +1,271 @@
+{
+ "pulled_at": "2026-12-30",
+ "note": "Each value was read from the source named beside it, fetched twice on the date above. A null value means neither the maker nor Verizon stated it. Keys: keypad means number keys; none means no physical typing keys. Verizon prices stay in verizon_basic_2026-11-02.json.",
+ "phones": [
+  {
+   "name": "TCL FLIP 3",
+   "keys": {
+    "value": "keypad",
+    "source_label": "TCL user guide (hosted by Verizon)",
+    "source_url": "https://ss7.vzw.com/is/content/VerizonWireless/tcl-flip-3-um-en",
+    "quote": "For example, an ‘S’ is created by pressing the ‘7’ key four times."
+   },
+   "flip": {
+    "value": true,
+    "source_label": "TCL user guide (hosted by Verizon)",
+    "source_url": "https://ss7.vzw.com/is/content/VerizonWireless/tcl-flip-3-um-en",
+    "quote": "Open the flip and close the flip to end the call."
+   },
+   "browser": {
+    "value": true,
+    "source_label": "TCL product page",
+    "source_url": "https://us.tcl.com/products/flip-3",
+    "quote": "browse the web with the easy-to-use browser."
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  },
+  {
+   "name": "TCL FLIP 3 Voice & Text Only",
+   "keys": {
+    "value": "keypad",
+    "source_label": "TCL user guide, model T435V",
+    "source_url": "https://static.helpjuice.com/helpjuice_production/uploads/upload/image/5306/direct/1745449764246/VZW%20TCL%20FLIP%203_TCL-T435V%20EN%20UM_20240625.pdf",
+    "quote": "For example, an ‘S’ is created by pressing the ‘7’ key four times."
+   },
+   "flip": {
+    "value": true,
+    "source_label": "TCL user guide, model T435V",
+    "source_url": "https://static.helpjuice.com/helpjuice_production/uploads/upload/image/5306/direct/1745449764246/VZW%20TCL%20FLIP%203_TCL-T435V%20EN%20UM_20240625.pdf",
+    "quote": "Open the flip and close the flip to end the call."
+   },
+   "browser": {
+    "value": true,
+    "source_label": "TCL user guide, model T435V",
+    "source_url": "https://static.helpjuice.com/helpjuice_production/uploads/upload/image/5306/direct/1745449764246/VZW%20TCL%20FLIP%203_TCL-T435V%20EN%20UM_20240625.pdf",
+    "quote": "Use Internet to navigate the Web.",
+    "note": "Sold as Voice & Text Only, but TCL's guide for this model (T435V) still describes a web browser. Ask Verizon before you buy if that matters."
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  },
+  {
+   "name": "TCL FLIP Pro Voice & Text Only",
+   "keys": {
+    "value": "keypad",
+    "source_label": "Verizon page",
+    "source_url": "https://www.verizon.com/basic-phones/tcl-flip-pro-voice-text-only/?sku=sku4800058",
+    "quote": "The upgraded keypad with dedicated shortcut keys",
+    "image_check": {
+     "value": "keypad",
+     "source_label": "Verizon photo",
+     "source_url": "https://ss7.vzw.com/is/image/VerizonWireless/tcl-pro-flip-vto-5-open-power-gray-special-front?wid=600&hei=600&fmt=png",
+     "image_shows": "Open phone with number keys 0 to 9, * and #"
+    }
+   },
+   "flip": {
+    "value": true,
+    "source_label": "Verizon page",
+    "source_url": "https://www.verizon.com/basic-phones/tcl-flip-pro-voice-text-only/?sku=sku4800058",
+    "quote": "The TCL FLIP Pro Voice & Text features a familiar flip design with dual color displays."
+   },
+   "browser": {
+    "value": null,
+    "why": "Verizon's page for this model does not say. TCL's manual we found is for models 4056S and 4056SPP, not Verizon's 4056V, so it was not used."
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  },
+  {
+   "name": "KAZUNA eTalk",
+   "keys": {
+    "value": "keypad",
+    "source_label": "Kazuna user guide (hosted by Verizon)",
+    "source_url": "https://ss7.vzw.com/is/content/VerizonWireless/Catalog%20Assets/Devices/eTalk%20/UG/etalk-user-guide-06052019.pdf",
+    "quote": "your phone's keypad using the text mode of your choice (KT9, abc, Abc, ABC, 123, or symbols).",
+    "image_check": {
+     "value": "keypad",
+     "source_label": "Verizon photo",
+     "source_url": "https://ss7.vzw.com/is/image/VerizonWireless/eTalk_BLK_Prepaid_Phone_051519_Open?wid=600&hei=600&fmt=png",
+     "image_shows": "Open phone with number keys 0 to 9, * and #"
+    }
+   },
+   "flip": {
+    "value": true,
+    "source_label": "Kazuna user guide (hosted by Verizon)",
+    "source_url": "https://ss7.vzw.com/is/content/VerizonWireless/Catalog%20Assets/Devices/eTalk%20/UG/etalk-user-guide-06052019.pdf",
+    "quote": "With the flip open, press the Camera key"
+   },
+   "browser": {
+    "value": true,
+    "source_label": "Kazuna user guide (hosted by Verizon)",
+    "source_url": "https://ss7.vzw.com/is/content/VerizonWireless/Catalog%20Assets/Devices/eTalk%20/UG/etalk-user-guide-06052019.pdf",
+    "quote": "Go to the next page in your browsing history."
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  },
+  {
+   "name": "Orbic JOURNEY Pro",
+   "keys": {
+    "value": "keypad",
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_Pro_VZW_UM_V11.pdf?v=15195333628448009290",
+    "quote": "Enter text using the numeric keypad."
+   },
+   "flip": {
+    "value": true,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_Pro_VZW_UM_V11.pdf?v=15195333628448009290",
+    "quote": "Open the flip and close the flip to end the call."
+   },
+   "browser": {
+    "value": true,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_Pro_VZW_UM_V11.pdf?v=15195333628448009290",
+    "quote": "Enter a web address you want to browse and select GO."
+   },
+   "price": {
+    "value": 79.99,
+    "source_label": "Orbic product page",
+    "source_url": "https://orbic.us/products/journey-pro",
+    "quote": "$79.99"
+   }
+  },
+  {
+   "name": "Orbic JOURNEY Pro Lite",
+   "keys": {
+    "value": "keypad",
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_Pro_Lite_VZW_UM_V12.pdf?v=14114186767830391988",
+    "quote": "Enter text using the numeric keypad."
+   },
+   "flip": {
+    "value": true,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_Pro_Lite_VZW_UM_V12.pdf?v=14114186767830391988",
+    "quote": "Open the flip and close the flip to end the call."
+   },
+   "browser": {
+    "value": null,
+    "why": "Neither Orbic's manual and product page nor Verizon's page says whether it has a web browser."
+   },
+   "price": {
+    "value": 79.99,
+    "source_label": "Orbic product page",
+    "source_url": "https://orbic.us/products/journey-pro-l",
+    "quote": "$79.99"
+   }
+  },
+  {
+   "name": "Orbic Journey V",
+   "keys": {
+    "value": "keypad",
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_V_UM_v5.pdf?v=3972804442636594429",
+    "quote": "Numeric Keypad"
+   },
+   "flip": {
+    "value": true,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_V_UM_v5.pdf?v=3972804442636594429",
+    "quote": "Open the flip, press the Left soft key"
+   },
+   "browser": {
+    "value": true,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Journey_V_UM_v5.pdf?v=3972804442636594429",
+    "quote": "The Browser app allows you to access news, sports, weather, and emails from your device."
+   },
+   "price": {
+    "value": 74.99,
+    "source_label": "Orbic product page",
+    "source_url": "https://orbic.us/products/orbic-journey-v",
+    "quote": "$74.99"
+   }
+  },
+  {
+   "name": "Kyocera DuraXV Extreme+ Non Camera",
+   "keys": {
+    "value": "keypad",
+    "source_label": "Kyocera user guide",
+    "source_url": "https://irp.cdn-website.com/8ac3ee00/files/uploaded/DuraXV_EXTREME_User_Guide_WEB_EN_20230417-e372bc1f.pdf",
+    "quote": "Keypad lets you enter numbers, letters, and characters, and perform functions."
+   },
+   "flip": {
+    "value": true,
+    "source_label": "Kyocera user guide",
+    "source_url": "https://irp.cdn-website.com/8ac3ee00/files/uploaded/DuraXV_EXTREME_User_Guide_WEB_EN_20230417-e372bc1f.pdf",
+    "quote": "Open the phone to use the earpiece. See Open/close flip."
+   },
+   "browser": {
+    "value": true,
+    "source_label": "Kyocera user guide",
+    "source_url": "https://irp.cdn-website.com/8ac3ee00/files/uploaded/DuraXV_EXTREME_User_Guide_WEB_EN_20230417-e372bc1f.pdf",
+    "quote": "Your phone’s Web browser gives you access to websites on the go, using data connections."
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  },
+  {
+   "name": "Light Phone II (Unlocked)",
+   "keys": {
+    "value": "none",
+    "source_label": "Verizon photo",
+    "source_url": "https://ss7.vzw.com/is/image/VerizonWireless/lightphone-ii-tlp201-ds-black-unlocked?wid=500&hei=500&fmt=png",
+    "image_shows": "Front of the phone: a screen and no keys below or beside it"
+   },
+   "flip": {
+    "value": false,
+    "source_label": "Verizon photo",
+    "source_url": "https://ss7.vzw.com/is/image/VerizonWireless/lightphone-ii-tlp201-ds-black-unlocked?wid=500&hei=500&fmt=png",
+    "image_shows": "A single flat body with no hinge"
+   },
+   "browser": {
+    "value": false,
+    "source_label": "Verizon page",
+    "source_url": "https://www.verizon.com/basic-phones/light-phone-2-unlocked/?sku=sku6051763",
+    "quote": "no web browsers"
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  },
+  {
+   "name": "Orbic JOY 2",
+   "keys": {
+    "value": "none",
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Joy_2_VZW_UM_V7.pdf?v=8054977198355907615",
+    "quote": "Tap each letter on the on-screen keypad."
+   },
+   "flip": {
+    "value": false,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Joy_2_VZW_UM_V7.pdf?v=8054977198355907615",
+    "image_shows": "Page 7 device diagram: a single flat body with a touch screen and no hinge"
+   },
+   "browser": {
+    "value": true,
+    "source_label": "Orbic user manual",
+    "source_url": "https://orbic.us/cdn/shop/files/Joy_2_VZW_UM_V7.pdf?v=8054977198355907615",
+    "quote": "Search for information or browse web pages using the Chrome web browser."
+   },
+   "price": {
+    "value": null,
+    "why": "No price read on a maker's page. Verizon prices are in verizon_basic_2026-11-02.json."
+   }
+  }
+ ]
+}
