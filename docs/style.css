@@ -13,5 +13,16 @@ table{width:100%;border-collapse:collapse;font:15px/1.4 system-ui,sans-serif;mar
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--muted)}td.num{white-space:nowrap}
 .wrap{overflow-x:auto}.note{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .callout{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:20px 0}
 footer{margin-top:48px;padding-bottom:40px;font:14px system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.finder fieldset{border:1px solid var(--line);background:var(--card);margin:0 0 12px;padding:8px 12px;min-width:0}
+.finder legend{font:600 15px/1.4 system-ui,sans-serif;padding:0 4px}
+.finder label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font:15px/1.4 system-ui,sans-serif;cursor:pointer}
+.finder input{margin:2px 0 0;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.finder :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.finder button{font:15px system-ui,sans-serif;padding:8px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+.phones{list-style:none;padding:0;margin:12px 0}
+.phones li{border:1px solid var(--line);background:var(--card);padding:10px 12px;margin-bottom:10px;font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+.phones h3{margin:0 0 4px;font-size:18px}.phones p{margin:3px 0}.why{border-left:3px solid var(--accent);padding-left:8px}
+#status{font-weight:600}

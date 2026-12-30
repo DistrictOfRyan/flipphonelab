@@ -1,6 +1,6 @@
 """Static generator for the flip phone guide. Reads sourced snapshots from data/, writes docs/.
 Every phone fact on a page comes from a snapshot file that records its URL and pull time."""
-import html, json, pathlib
+import datetime, html, json, pathlib
 
 ROOT = pathlib.Path(__file__).parent
 DOCS = ROOT / "docs"
@@ -23,9 +23,181 @@ table{width:100%;border-collapse:collapse;font:15px/1.4 system-ui,sans-serif;mar
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--muted)}td.num{white-space:nowrap}
 .wrap{overflow-x:auto}.note{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .callout{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:20px 0}
 footer{margin-top:48px;padding-bottom:40px;font:14px system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.finder fieldset{border:1px solid var(--line);background:var(--card);margin:0 0 12px;padding:8px 12px;min-width:0}
+.finder legend{font:600 15px/1.4 system-ui,sans-serif;padding:0 4px}
+.finder label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font:15px/1.4 system-ui,sans-serif;cursor:pointer}
+.finder input{margin:2px 0 0;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.finder :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.finder button{font:15px system-ui,sans-serif;padding:8px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+.phones{list-style:none;padding:0;margin:12px 0}
+.phones li{border:1px solid var(--line);background:var(--card);padding:10px 12px;margin-bottom:10px;font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+.phones h3{margin:0 0 4px;font-size:18px}.phones p{margin:3px 0}.why{border-left:3px solid var(--accent);padding-left:8px}
+#status{font-weight:600}
 """
+
+FINDER_JS = r"""
+(function(){
+var form=document.getElementById('finder'),all=document.getElementById('all'),fit=document.getElementById('fit'),
+might=document.getElementById('might'),status=document.getElementById('status');
+var cards=Array.prototype.slice.call(all.children);
+var names={source:'Where you buy it',keys:'Keys',flip:'Flip',voice:'Internet',budget:'Budget'};
+function answers(){var a={};Object.keys(names).forEach(function(k){a[k]=form.elements[k].value;});return a;}
+function money(n){return '$'+n.toFixed(2);}
+function check(c,a){
+  var d=c.dataset,no=false,why=[],unknown=[],prices=[];
+  if(a.source==='any'){['maker','monthly','prepaid'].forEach(function(k){if(d[k])prices.push([+d[k],k]);});}
+  else if(d[a.source]){prices.push([+d[a.source],a.source]);why.push(a.source==='monthly'?'Verizon lists it on monthly plans':'Verizon lists it as prepaid');}
+  else no=true;
+  if(a.keys!=='any'){
+    if(!d.keys)unknown.push('what keys it has');
+    else if(d.keys===a.keys)why.push(a.keys==='qwerty'?'it has a full letter keyboard':'it has a number keypad');
+    else no=true;
+  }
+  if(a.flip!=='any'){
+    if(!d.flip)unknown.push('whether it flips');
+    else if(d.flip==='yes')why.push('it is a flip phone');
+    else no=true;
+  }
+  if(a.voice!=='any'){
+    if(d.voice)why.push('Verizon sells it as Voice & Text Only');
+    else no=true;
+  }
+  if(a.budget!=='any'){
+    var low=prices.slice().sort(function(x,y){return x[0]-y[0];})[0];
+    if(!low)unknown.push('the price');
+    else if(low[0]<=+a.budget){
+      var label={maker:"on the maker's page",monthly:'at Verizon on monthly plans',prepaid:'at Verizon prepaid'}[low[1]];
+      why.push('the price '+label+', '+money(low[0])+' (checked '+(low[1]==='maker'?d.makerDate:d.vzDate)+'), is within $'+a.budget);
+    }else no=true;
+  }
+  return {no:no,why:why,unknown:unknown};
+}
+function count(a){return cards.filter(function(c){return !check(c,a).no;}).length;}
+function phones(n){return n+(n===1?' phone':' phones');}
+function update(){
+  var a=answers(),asked=Object.keys(names).filter(function(k){return a[k]!=='any';});
+  var nf=0,nm=0;
+  cards.forEach(function(c){
+    var r=check(c,a),w=c.querySelector('.why'),text=[];
+    w.hidden=true;w.textContent='';
+    if(!asked.length){all.appendChild(c);c.hidden=false;return;}
+    if(r.no){all.appendChild(c);c.hidden=true;return;}
+    c.hidden=false;
+    if(r.why.length)text.push((r.unknown.length?'What matches: ':'Fits because ')+r.why.join('; ')+'.');
+    if(r.unknown.length)text.push('Not stated in our data: '+r.unknown.join(', ')+'. Check before you buy.');
+    w.textContent=text.join(' ');w.hidden=false;
+    if(r.unknown.length){might.appendChild(c);nm++;}else{fit.appendChild(c);nf++;}
+  });
+  document.getElementById('fit-head').hidden=!nf;
+  document.getElementById('might-head').hidden=!nm;
+  document.getElementById('all-head').hidden=!!asked.length;
+  all.hidden=!!asked.length;
+  if(!asked.length){status.textContent='Showing all '+phones(cards.length)+'. Pick an answer to narrow the list.';return;}
+  if(nf){status.textContent=phones(nf)+(nf===1?' fits':' fit')+' your answers.'+(nm?' '+nm+' more might, but our data does not say.':'');return;}
+  if(nm){status.textContent='No phone is confirmed to fit your answers. '+phones(nm)+' might, but our data does not say.';return;}
+  var culprits=asked.map(function(k){
+    var b=answers();b[k]='any';var n=count(b);
+    if(!n)return '';
+    var picked=form.querySelector('input[name="'+k+'"]:checked').parentNode.textContent.trim();
+    return names[k]+': "'+picked+'" (without it, '+phones(n)+' would show)';
+  }).filter(Boolean);
+  status.textContent='No phone fits. '+(culprits.length?'Ruled out by this answer'+(culprits.length>1?', any one of these':'')+': '+culprits.join('; ')+'.':'No single answer is the cause. Start over and pick fewer.');
+}
+form.addEventListener('change',update);
+form.addEventListener('reset',function(){setTimeout(update,0);});
+form.addEventListener('submit',function(e){e.preventDefault();});
+form.hidden=false;
+update();
+})();
+"""
+
+QUESTIONS = [
+    ("source", "Where do you want to buy it?", [("any", "Anywhere"), ("monthly", "From Verizon, monthly plan"), ("prepaid", "From Verizon, prepaid")]),
+    ("keys", "What keys do you want?", [("any", "Either kind"), ("qwerty", "Full letter keyboard"), ("keypad", "Number keypad")]),
+    ("flip", "Does it have to flip?", [("any", "No"), ("yes", "Yes, it has to flip")]),
+    ("voice", "Do you want no internet?", [("any", "It does not matter"), ("only", "Only phones Verizon sells as Voice & Text Only")]),
+    ("budget", "What is the most you will pay for the phone?", [("any", "No limit"), ("50", "$50"), ("100", "$100"), ("300", "$300"), ("400", "$400")]),
+]
+
+def long_date(iso):
+    d = datetime.date.fromisoformat(iso[:10])
+    return f"{d:%B} {d.day}, {d.year}"
+
+def finder_phones(vz, kb):
+    """One record per phone, only from the two snapshots. A missing key means the data does not say."""
+    phones = []
+    for p in kb["phones"]:
+        phones.append({"name": p["name"], "kind": p["kind"], "maker": p["price_usd"], "status": p["status"],
+                       "notes": p["notes"], "url": p["url"]})
+    verizon = {}
+    for p in vz["postpaid"]["phones"]:
+        verizon[p["name"]] = {"name": p["name"], "monthly": p["retail_price"]}
+    for p in vz["prepaid"]["phones"]:
+        name = p["name"].removesuffix(" Prepaid")
+        rec = verizon.setdefault(name, {"name": name})
+        rec["prepaid"] = p["price"]
+        if "note" in p:
+            rec["notes"] = "Prepaid: " + p["note"]
+    phones += verizon.values()
+    def lowest(p):
+        found = [p[k] for k in ("maker", "monthly", "prepaid") if p.get(k) is not None]
+        return (not found, min(found, default=0), p["name"])
+    return sorted(phones, key=lowest)
+
+def finder_card(p, vz, maker_date, vz_date):
+    esc = html.escape
+    kind = p.get("kind")
+    data = {"maker-date": maker_date, "vz-date": vz_date}
+    for k in ("maker", "monthly", "prepaid"):
+        if p.get(k) is not None:
+            data[k] = f"{p[k]:.2f}"
+    if kind:
+        data["keys"] = "qwerty" if kind.endswith("_qwerty") else "keypad"
+        data["flip"] = "yes" if kind.startswith("flip_") else "no"
+    if "Voice & Text Only" in p["name"]:
+        data["voice"] = "yes"
+    attrs = "".join(f' data-{k}="{esc(v)}"' for k, v in data.items())
+    def source(url, label):
+        return f'<a href="{esc(url)}">{label}<span class="sr"> for {esc(p["name"])}</span></a>'
+    lines = []
+    if kind:
+        price = "not stated by the maker" if p["maker"] is None else f"${p['maker']:.2f}"
+        keys = {"flip_qwerty": "Full letter keyboard", "bar_qwerty": "Full letter keyboard", "flip_keypad": "Number keypad"}[kind]
+        lines.append(f"<p>Price: {price} (checked {maker_date}). {source(p['url'], 'Maker page')}</p>")
+        lines.append(f"<p>Keys: {keys}. Flips: {'yes' if kind.startswith('flip_') else 'no'}.</p>")
+        lines.append(f"<p>Status: {esc(p['status'])}.</p><p>{esc(p['notes'])}.</p>")
+    else:
+        for key, page_key, label in (("monthly", "postpaid", "Verizon, monthly plan"), ("prepaid", "prepaid", "Verizon, prepaid")):
+            if key in p:
+                lines.append(f"<p>{label}: ${p[key]:.2f} (checked {vz_date}). {source(vz[page_key]['url'], 'Verizon page')}</p>")
+        lines.append("<p>Keys and flip: not recorded. We only have Verizon's listing for this phone.</p>")
+        if "notes" in p:
+            lines.append(f"<p>{esc(p['notes'])}.</p>")
+    return f'<li{attrs}><h3>{esc(p["name"])}</h3>{"".join(lines)}<p class="why" hidden></p></li>'
+
+def finder_body(vz, kb):
+    maker_date, vz_date = long_date(kb["pulled_at"]), long_date(vz["pulled_at"])
+    phones = finder_phones(vz, kb)
+    cards = "".join(finder_card(p, vz, maker_date, vz_date) for p in phones)
+    fields = "".join(
+        f"<fieldset><legend>{html.escape(q)}</legend>" + "".join(
+            f'<label><input type="radio" name="{name}" value="{v}"{" checked" if v == "any" else ""}> {html.escape(t)}</label>'
+            for v, t in opts) + "</fieldset>"
+        for name, q, opts in QUESTIONS)
+    return f"""<div class="finder"><h1>Phone finder</h1>
+<p class="dek">Five questions, {len(phones)} phones. Each answer is checked against what we read on the maker's or Verizon's page.</p>
+<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}; maker prices {maker_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. Our data does not say.</p>
+<noscript><p class="callout">The questions need JavaScript. Every phone is listed below.</p></noscript>
+<form id="finder" hidden autocomplete="off">{fields}<button type="reset">Start over</button></form>
+<p id="status" role="status"></p>
+<h2 id="fit-head" hidden>Phones that fit</h2><ul class="phones" id="fit"></ul>
+<h2 id="might-head" hidden>Might fit, but our data does not say</h2><ul class="phones" id="might"></ul>
+<h2 id="all-head">All {len(phones)} phones, lowest price first</h2><ul class="phones" id="all">{cards}</ul>
+</div>
+<script>{FINDER_JS}</script>"""
 
 def page(slug, title, desc, body):
     doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -98,7 +270,8 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 <h2>Before you switch</h2>
 <p>Check three things with your carrier: that the phone works on its network, whether your plan changes when you move off a smartphone, and how two-factor codes for your bank and email will reach you. Texted codes still work on a voice and text phone; app-based codes do not.</p>""")
 
-    kb = json.loads((ROOT / "data" / "keyboard_phones_2026-12-28.json").read_text(encoding="utf-8"))["phones"]
+    kb_snapshot = json.loads((ROOT / "data" / "keyboard_phones_2026-12-28.json").read_text(encoding="utf-8"))
+    kb = kb_snapshot["phones"]
     def kb_table(kind):
         def price(p):
             return "not listed" if p["price_usd"] is None else f"${p['price_usd']:.2f}"
@@ -121,6 +294,10 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 {kb_table("bar_qwerty")}
 <p class="note">Read from each maker's own page on December 28, 2026. Follow the link on a phone's name for the page. We have not tested these phones.</p>""")
 
+    page("phone-finder", "Phone finder: flip phones and basic phones that fit your answers",
+         "Answer five questions and see which phones fit, with dated prices and a link to each source.",
+         finder_body(vz, kb_snapshot))
+
     page("how-we-work", "How we work", "Where our facts come from and how we test phones.",
          f"""<h1>How we work</h1>
 <p>Every price, rating and compatibility claim on this site links to the page it came from, with the date we checked it.</p>
@@ -131,6 +308,7 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
          f"""<h1>Flip phones and dumbphones, checked against the source</h1>
 <p class="dek">Every claim here links to where it came from and the date we checked.</p>
 <h2>Start here</h2>
+<p><a href="phone-finder.html">Phone finder: answer five questions, see which phones fit</a></p>
 <p><a href="verizon-flip-phones.html">Flip phones on Verizon, ranked by Verizon's own customers</a>. The
 {html.escape(best['name'])} leads at {stars(best['rating'])}; the {html.escape(worst['name'])} trails at {stars(worst['rating'])}.</p>
 <p><a href="flip-phones-with-keyboard.html">Flip phones with a keyboard: what you can actually buy</a></p>
