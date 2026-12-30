@@ -202,7 +202,7 @@ def finder_card(p, vz, maker_date, vz_date, spec_date):
             lines.append(f"<p>{esc(p['notes'])}.</p>")
     return f'<li{attrs}><h3>{esc(p["name"])}</h3>{"".join(lines)}<p class="why" hidden></p></li>'
 
-def finder_body(vz, kb, specs, stock_line):
+def finder_body(vz, kb, specs):
     maker_date, vz_date, spec_date = (long_date(d["pulled_at"]) for d in (kb, vz, specs))
     phones = finder_phones(vz, kb, specs)
     cards = "".join(finder_card(p, vz, maker_date, vz_date, spec_date) for p in phones)
@@ -213,7 +213,7 @@ def finder_body(vz, kb, specs, stock_line):
         for name, q, opts in QUESTIONS)
     return f"""<div class="finder"><h1>Phone finder</h1>
 <p class="dek">Five questions, {len(phones)} phones. Each answer is checked against maker pages, user manuals and Verizon's pages.</p>
-<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}. Maker pages and manuals were read {maker_date} and {spec_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. We couldn't confirm that. {stock_line}</p>
+<p class="note">This is not every phone on sale, and we have not tested these. Verizon prices were checked {vz_date}. Maker pages and manuals were read {maker_date} and {spec_date}. Prices are for the phone, not the service plan. A phone we did not see on Verizon's pages may still work on Verizon. We couldn't confirm that.</p>
 <noscript><p class="callout">The questions need JavaScript. Every phone is listed below.</p></noscript>
 <form id="finder" hidden autocomplete="off">{fields}<button type="reset">Start over</button></form>
 <p id="status" role="status"></p>
@@ -255,10 +255,7 @@ def build():
     post_flips = [p for p in post["phones"] if flips(p)]
     pre_flips = [p for p in pre["phones"] if flips(p)]
     today = long_date(checks["checked_at"])
-    stock = checks["prepaid_stock"]
-    assert len(stock["out_of_stock"]) == stock["phones_listed"], "not every prepaid phone is out of stock; rewrite the stock line"
-    stock_line = (f"On {today}, <a href=\"{stock['source_url']}\">Verizon's prepaid list</a>, read without a location or sign-in, "
-                  f"showed the one color listed for each of its {stock['phones_listed']} basic phones as out of stock.")
+    # The 2026-12-30 prepaid stock reading stays in data/ only: read with no location set, it may not match what a shopper sees.
     def name_of(p):
         return p["name"].removesuffix(" Prepaid")
     voice_browser = spec["TCL FLIP 3 Voice & Text Only"]["browser"]
@@ -304,7 +301,7 @@ ${worst['retail_price']:.2f}, ${best['retail_price'] - worst['retail_price']:.2f
 <p class="note">Source: <a href="{post['url']}">Verizon basic phones</a>, checked {checked}. Ratings are Verizon customer reviews, not our testing.</p>
 <h2>Prepaid flip phones on Verizon</h2>
 <div class="wrap"><table><tr><th>Phone</th><th>Price</th></tr>{pre_rows}</table></div>
-<p class="note">Source: <a href="{pre['url']}">Verizon Prepaid basic phones</a>, checked {checked}. Some colors were out of stock that day. {stock_line}</p>
+<p class="note">Source: <a href="{pre['url']}">Verizon Prepaid basic phones</a>, checked {checked}. Some colors were out of stock that day.</p>
 <h2>Basic phones on Verizon that are not flip phones</h2>
 <div class="wrap"><table><tr><th>Phone</th><th>Sold on</th><th>Price</th><th>Why it is not a flip</th></tr>{other_rows}</table></div>
 <p class="note">Prices checked {checked}. We checked what kind of phone each one is on {today}; follow the link in the last column.</p>
@@ -361,7 +358,7 @@ See <a href="phone-without-internet.html">phones without internet</a>.</p>""")
 
     page("phone-finder", "Phone finder: flip phones and basic phones that fit your answers",
          "Answer five questions and see which phones fit, with dated prices and a link to each source.",
-         finder_body(vz, kb_snapshot, specs, stock_line))
+         finder_body(vz, kb_snapshot, specs))
 
     page("how-we-work", "How we work", "Where our facts come from and how we test phones.",
          f"""<h1>How we work</h1>
